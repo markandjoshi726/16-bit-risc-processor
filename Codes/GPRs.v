@@ -21,7 +21,7 @@ module GPRs(
  //reg [2:0] i;
  initial begin
   for(i=0;i<8;i=i+1)
-   reg_array[i] <= 16'd0;
+   reg_array[i] = 16'd0;
  end
  always @ (posedge clk ) begin
    if(reg_write_en) begin

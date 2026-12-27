@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 `include "Parameter.v"
 
 module Instruction_Memory(input[15:0] pc,output[15:0] instruction);
