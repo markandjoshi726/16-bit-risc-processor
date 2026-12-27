@@ -5,7 +5,9 @@
 // Verilog code for RISC Processor 
 
 module Risc_16_bit(
- input clk
+ input clk,
+ output [15:0] trace_pc, trace_instr, trace_write_data,
+ output trace_write_en
 );
  wire jump,bne,beq,mem_read,mem_write,alu_src,reg_dst,mem_to_reg,reg_write;
  wire[1:0] alu_op;
@@ -14,6 +16,8 @@ module Risc_16_bit(
  Datapath_Unit DU
  (
   .clk(clk),
+  .trace_pc(trace_pc), .trace_instr(trace_instr),
+  .trace_write_data(trace_write_data), .trace_write_en(trace_write_en),
   .jump(jump),
   .beq(beq),
   .mem_read(mem_read),

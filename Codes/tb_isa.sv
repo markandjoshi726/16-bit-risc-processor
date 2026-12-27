@@ -2,7 +2,10 @@
 // Inject one instruction at the current ROM address, then check committed state.
 module tb_isa;
   reg clk = 0;
-  Risc_16_bit dut(.clk(clk));
+  wire [15:0] pc_out, instruction_out, data_out;
+  wire write_out;
+  Risc_16_bit dut(.clk(clk), .trace_pc(pc_out), .trace_instr(instruction_out),
+                  .trace_write_data(data_out), .trace_write_en(write_out));
   logic [15:0] regs[0:7], ram[0:7];
   integer count = 0;
   localparam integer NONE = -1;
@@ -17,9 +20,11 @@ module tb_isa;
       if (pc[0] || pc > 28) $fatal(1, "Invalid fetch address %h", pc);
       dut.DU.im.memory[pc[4:1]] = word;
       #2;
-      if (dut.DU.instr !== word) $fatal(1, "%s fetch", label_text);
+      if (pc_out !== pc || instruction_out !== word) $fatal(1, "%s fetch", label_text);
       if (dut.DU.alu_unit.carry !== carry) $fatal(1, "%s carry", label_text);
-      if (dut.reg_write !== (rd != NONE) || dut.mem_write !== (addr != NONE))
+      if (rd != NONE && data_out !== expected)
+        $fatal(1, "%s writeback output", label_text);
+      if (write_out !== (rd != NONE) || dut.mem_write !== (addr != NONE))
         $fatal(1, "%s unexpected write enable", label_text);
       if (rd != NONE) regs[rd] = expected;
       if (addr != NONE) ram[addr] = expected;

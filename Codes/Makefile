@@ -15,3 +15,8 @@ obj_dir/smoke/Vtb_smoke: tb_smoke.v $(RTL) Parameter.v Makefile
 obj_dir/isa/Vtb_isa: tb_isa.sv $(RTL) Parameter.v Makefile
 	mkdir -p $(@D)
 	$(VERILATOR) --binary --timing -j 2 --top-module tb_isa --Mdir obj_dir/isa tb_isa.sv $(RTL)
+
+YOSYS ?= yosys
+.PHONY: synth
+synth:
+	$(YOSYS) -p 'read_verilog $(RTL); synth -top Risc_16_bit -flatten; check -assert; select -assert-any t:*DFF*; stat'

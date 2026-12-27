@@ -7,7 +7,9 @@ module Datapath_Unit(
  input clk,
  input jump,beq,mem_read,mem_write,alu_src,reg_dst,mem_to_reg,reg_write,bne,
  input[1:0] alu_op,
- output[3:0] opcode
+ output[3:0] opcode,
+ output [15:0] trace_pc, trace_instr, trace_write_data,
+ output trace_write_en
 );
  reg  [15:0] pc_current;
  wire [15:0] pc_next,pc2;
@@ -95,4 +97,9 @@ module Datapath_Unit(
  assign reg_write_data = (mem_to_reg == 1'b1)?  mem_read_data: ALU_out;
  // output to control unit
  assign opcode = instr[15:12];
+// Current instruction and its pending register write, sampled before the rising edge.
+ assign trace_pc = pc_current;
+ assign trace_instr = instr;
+ assign trace_write_en = reg_write;
+ assign trace_write_data = reg_write_data;
 endmodule

@@ -4,6 +4,12 @@ This Verilog processor executes 16-bit instructions with eight writable register
 
 [Simulation trace](Codes/simulation.txt) · [Directed testbench](Codes/tb_isa.sv) · [Datapath RTL](Codes/Datapath_Unit.v) · [Decoder](Codes/Control_Unit.v)
 
+[Quartus RTL views, ModelSim waveforms and synthesis results](docs/evidence.md)
+
+![Original Quartus RTL view showing the datapath and controller](docs/figures/top.png)
+
+The original top level had only a clock input. The reviewed implementation exposes the program counter, instruction and pending register write so synthesis retains observable logic.
+
 ## Run both simulations
 
 Use Verilator 5 with timing support, GNU Make and a C++ compiler. Run from the repository root.
@@ -14,6 +20,10 @@ make test
 ```
 
 The Makefile runs lint, the program smoke test and the instruction checks. Run `make smoke` or `make isa` separately to isolate a failure. The [saved output](Codes/simulation.txt) comes from a desktop simulation. It excludes build logs and simulator timing statistics.
+
+## Check synthesis
+
+Run `make synth` from `Codes` with Yosys installed. For YoWASP use `make synth YOSYS=yowasp-yosys`. The target checks the flattened design and fails if no flip-flops remain. [Generic synthesis results](docs/evidence.md#revised-processor) are separate from the original Cyclone IV reports.
 
 ## Datapath
 
