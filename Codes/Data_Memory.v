@@ -21,7 +21,7 @@ integer f;
 wire [2:0] ram_addr=mem_access_addr[2:0];
 initial
  begin
-   $readmemb("C:/Users/marka/OneDrive/Documents/CA project/test.data", memory);
+   $readmemb("test.data", memory);
 
   `simulation_time;
 
