@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 `include "Parameter.v"
 // fpga4student.com 
 // FPGA projects, VHDL projects, Verilog projects 
@@ -17,13 +18,13 @@ module Data_Memory(
 );
 
 reg [`col - 1:0] memory [`row_d - 1:0];
-integer f;
+
 wire [2:0] ram_addr=mem_access_addr[2:0];
 initial
  begin
-   $readmemb("C:/Users/marka/OneDrive/Documents/CA project/test.data", memory);
+   $readmemb("test.data", memory,0,7);
 
-  `simulation_time;
+
 
  end
  

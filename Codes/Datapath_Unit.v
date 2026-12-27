@@ -7,7 +7,9 @@ module Datapath_Unit(
  input clk,
  input jump,beq,mem_read,mem_write,alu_src,reg_dst,mem_to_reg,reg_write,bne,
  input[1:0] alu_op,
- output[3:0] opcode
+ output[3:0] opcode,
+ output [15:0] trace_pc, trace_instr, trace_write_data,
+ output trace_write_en
 );
  reg  [15:0] pc_current;
  wire [15:0] pc_next,pc2;
@@ -23,12 +25,12 @@ module Datapath_Unit(
  wire [15:0] ALU_out;
  wire zero_flag;
  wire [15:0] PC_j, PC_beq, PC_2beq,PC_2bne,PC_bne;
- wire beq_control;
+ wire beq_control, bne_control;
  wire [12:0] jump_shift;
  wire [15:0] mem_read_data;
  // PC 
  initial begin
-  pc_current <= 16'd0;
+  pc_current = 16'd0;
  end
  always @(posedge clk)
  begin 
@@ -37,7 +39,7 @@ module Datapath_Unit(
  assign pc2 = pc_current + 16'd2;
  // instruction memory
  Instruction_Memory im(.pc(pc_current),.instruction(instr));
- // jump shift left 2
+ // jump word index to byte address
  assign jump_shift = {instr[11:0],1'b0};
  // multiplexer regdest
  assign reg_write_dest = (reg_dst==1'b1) ? instr[5:3] :instr[8:6];
@@ -64,7 +66,7 @@ module Datapath_Unit(
  // multiplexer alu_src
  assign read_data2 = (alu_src==1'b1) ? ext_im : reg_read_data_2;
  // ALU 
- ALU alu_unit(.a(reg_read_data_1),.b(read_data2),.alu_control(ALU_Control),.result(ALU_out),.zero(zero_flag));
+ ALU alu_unit(.a(reg_read_data_1),.b(read_data2),.alu_control(ALU_Control),.result(ALU_out),.zero(zero_flag),.carry());
  // PC beq add
  assign PC_beq = pc2 + {ext_im[14:0],1'b0};
  assign PC_bne = pc2 + {ext_im[14:0],1'b0};
@@ -95,4 +97,9 @@ module Datapath_Unit(
  assign reg_write_data = (mem_to_reg == 1'b1)?  mem_read_data: ALU_out;
  // output to control unit
  assign opcode = instr[15:12];
+// Current instruction and its pending register write, sampled before the rising edge.
+ assign trace_pc = pc_current;
+ assign trace_instr = instr;
+ assign trace_write_en = reg_write;
+ assign trace_write_data = reg_write_data;
 endmodule

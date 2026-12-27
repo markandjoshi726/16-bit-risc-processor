@@ -1,0 +1,30 @@
+PC=0002 instruction=0440
+PC=0004 instruction=2050
+PC=0006 instruction=1280
+PC=0008 instruction=0200
+PC=000a instruction=d003
+PC=0006 instruction=1280
+PASS: instruction fetch smoke test
+ID  PC    WORD  NEXT  CHECK
+01  0000  e045  0002  ADDI R1=5
+02  0002  e082  0004  ADDI R2=2
+03  0004  2298  0006  ADD R3=5+2
+04  0006  3298  0008  SUB R3=5-2
+05  0008  4218  000a  NOT R3=~5
+06  000a  5298  000c  SLL R3=5<<2
+07  000c  6298  000e  SRL R3=5>>2
+08  000e  7298  0010  AND R3=5&2
+09  0010  8298  0012  OR R3=5|2
+10  0012  9460  0014  SLT R4=2<5
+11  0014  14c1  0016  SW RAM[3]=7
+12  0016  037e  0018  LW R5=RAM[3]
+13  0018  d000  0000  J to byte 0
+14  0000  b742  0006  BEQ taken
+15  0006  b281  0008  BEQ fallthrough
+16  0008  c2bd  0004  BNE backward
+17  0004  c741  0006  BNE fallthrough
+18  0006  e5bd  0008  ADDI R6=2-3
+19  0008  2d38  000a  ADD wrap + carry
+20  000a  a298  000c  Reserved A
+21  000c  f298  000e  Reserved F
+PASS: 21 directed instruction checks

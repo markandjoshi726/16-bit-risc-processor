@@ -1,101 +1,81 @@
-# 16-bit RISC Processor in Verilog HDL
+# 16-bit single-cycle RISC processor
 
-A behavioral design of a 16-bit Reduced Instruction Set Computer (RISC) processor implemented in Verilog HDL. The processor is based on Harvard architecture with separate instruction and data memory, uses a single-cycle datapath, and supports 13 instructions across three instruction formats. Each module is designed and verified individually, then integrated into a top-level module.
+This Verilog processor executes 16-bit instructions with eight writable registers and separate instruction and data memories. The verification suite checks a complete six-instruction program and 21 directed cases across all 16 opcode values.
 
-## Architecture
+[Simulation trace](Codes/simulation.txt) · [Directed testbench](Codes/tb_isa.sv) · [Datapath RTL](Codes/Datapath_Unit.v) · [Decoder](Codes/Control_Unit.v)
 
-- **Harvard architecture** — separate instruction and data memory
-- **Single-cycle datapath** — each instruction executes in one clock cycle
-- **16-bit ALU** — performs 8 arithmetic and logical operations
-- **8 general-purpose registers** (R0–R7), each 16-bit, with two read ports and one write port
-- **16-bit Program Counter** and **16-bit Instruction Register**
-- **Flag register** indicating carry and zero status
-- **Control Unit** generating all datapath control signals
+[Quartus RTL views, ModelSim waveforms and synthesis results](docs/evidence.md)
 
-## Core Components
+![Original Quartus RTL view showing the datapath and controller](docs/figures/top.png)
 
-- **Instruction Memory (IM)** — stores program instructions, fetched by PC address
-- **Program Counter (PC)** — holds the address of the next instruction
-- **Instruction Decoder** — decodes the opcode and generates control signals
-- **Register File** — eight 16-bit general-purpose registers
-- **ALU** — arithmetic and logic operations
-- **Data Memory (DM)** — accessed by load/store instructions
-- **Control Unit** — generates `alu_op`, `jump`, `beq`, `bne`, `mem_read`, `mem_write`, `alu_src`, `reg_dst`, `mem_to_reg`, and `reg_write`
-- **Multiplexers** — select between operand sources based on control signals
+The original top level had only a clock input. The reviewed implementation exposes the program counter, instruction and pending register write so synthesis retains observable logic.
 
-## Instruction Format
+## Run both simulations
 
-The instruction word is 16 bits wide:
+Use Verilator 5 with timing support, GNU Make and a C++ compiler. Run from the repository root.
 
-**R-type:** `opcode[15:12] | Rs1[11:9] | Rs2[8:6] | Rd[5:3] | xxx[2:0]`
-**I-type:** `opcode[15:12] | Rs1[11:9] | Rd[8:6] | imm[5:0]`
-**J-type:** `opcode[15:12] | address[11:0]`
+```sh
+cd Codes
+make test
+```
 
-## Instruction Set
+The Makefile runs lint, the program smoke test and the instruction checks. Run `make smoke` or `make isa` separately to isolate a failure. The [saved output](Codes/simulation.txt) comes from a desktop simulation. It excludes build logs and simulator timing statistics.
 
-| Instruction | Opcode | Description |
-|-------------|--------|-------------|
-| `lw`   | 0000 | Read from memory |
-| `sw`   | 0001 | Write to memory |
-| `add`  | 0010 | Rd = Rs1 + Rs2 |
-| `sub`  | 0011 | Rd = Rs1 - Rs2 |
-| `not`  | 0100 | Rd = ~Rs |
-| `sllv` | 0101 | Rd = Rs1 << Rs2 |
-| `srlv` | 0110 | Rd = Rs1 >> Rs2 |
-| `and`  | 0111 | Rd = Rs1 & Rs2 |
-| `or`   | 1000 | Rd = Rs1 \| Rs2 |
-| `slt`  | 1001 | Rd = 1 if Rs1 < Rs2 |
-| `beq`  | 1011 | Branch if Rs1 == Rs2 (PC = PC+2+offset) |
-| `bne`  | 1100 | Branch if Rs1 != Rs2 (PC = PC+2+offset) |
-| `j`    | 1101 | Jump to target address |
-| `addi` | 1110 | Rd = Rs1 + imm |
-| `subi` | 1111 | Rd = Rs1 - imm |
+## Check synthesis
 
-Instructions fall into four categories: data transfer (`lw`, `sw`), arithmetic (`add`, `sub`, `slt`), logical (`and`, `or`, `not`, `sllv`, `srlv`), and branching (`j`, `beq`, `bne`).
+Run `make synth` from `Codes` with Yosys installed. For YoWASP use `make synth YOSYS=yowasp-yosys`. The target checks the flattened design and fails if no flip-flops remain. [Generic synthesis results](docs/evidence.md#revised-processor) are separate from the original Cyclone IV reports.
 
-## Instruction Cycle
+## Datapath
 
-Each instruction completes in a single clock cycle through these stages: instruction fetch, instruction decode, operand fetch, ALU operation, memory access (for load/store), and result writeback.
+```mermaid
+flowchart TD
+    PC["Program counter"] --> ROM["Instruction memory"]
+    ROM --> CU["Opcode decoder"]
+    ROM --> RF["8 × 16-bit register file"]
+    ROM --> IMM["Sign-extended immediate"]
+    RF -->|First operand| ALU["16-bit ALU"]
+    RF --> MUX["Operand select"]
+    IMM --> MUX
+    CU -.-> MUX
+    MUX --> ALU
+    ALU -->|Address| RAM["8 × 16-bit data memory"]
+    RF -->|Store data| RAM
+    ALU --> WB["Writeback select"]
+    RAM --> WB
+    WB --> RF
+    ALU -->|Zero flag| NEXT["Next PC select"]
+    CU -.-> NEXT
+    ROM -->|Target bits| NEXT
+    PC -->|PC + 2| NEXT
+    NEXT --> PC
+```
 
-## Tools
+### Example program
 
-- **Verilog HDL** — design implementation
-- **ModelSim** — logical verification and simulation
-- **Quartus Altera II** — synthesis and analysis
+The [program](Codes/test.prog) loads 1 into R0 and R1, adds them into R2, stores 2 at data word 1, reloads it into R0 and jumps to byte address 6. The [smoke test](Codes/tb_smoke.v) seeds that word with `0xBEEF` because the default data file already contains 2 there. This makes a skipped store observable. After six clocks it checks R0, R1, R2, memory and the jump target.
 
-## Getting Started
+## Instruction set
 
-### Prerequisites
+The high four bits select the opcode. Bits 11:9 and 8:6 select the register operands. Bits 5:3 select the destination for register operations. Loads and ADDI write the register selected by bits 8:6. R0 is writable.
 
-- ModelSim (or any Verilog simulator)
-- Quartus II (for synthesis/RTL view, optional)
+| Hex opcode | Operation | Behaviour |
+|---|---|---|
+| 0, 1 | LW, SW | Use the low three bits of base plus signed offset as the data word index |
+| 2, 3 | ADD, SUB | Compute the low 16 bits of the sum or difference |
+| 4 | NOT | Invert the first operand |
+| 5, 6 | SLL, SRL | Shift logically by the second operand |
+| 7, 8, 9 | AND, OR, SLT | Bitwise operations and unsigned less-than |
+| B, C | BEQ, BNE | If taken, add twice the signed six-bit offset to PC + 2 |
+| D | J | Combine the high three bits of PC + 2 with the 12-bit target and a low zero bit |
+| E | ADDI | Add a sign-extended six-bit immediate |
+| A, F | Reserved | Advance PC without writing registers or memory |
 
-### Simulation
+## What the tests establish
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/<your-username>/<repo-name>.git
-   cd <repo-name>
-   ```
-2. Load the design and testbench files into ModelSim.
-3. Compile all modules and run the testbench:
-   ```tcl
-   vlog *.v
-   vsim <top_module_tb>
-   run -all
-   ```
-4. Inspect the waveforms for data transfer, arithmetic, logic, branching, and control signal operations.
+The [directed testbench](Codes/tb_isa.sv) injects each instruction into the current ROM slot. After each clock it checks the next PC and all eight registers and eight data words against expected state. It also checks the write enables and internal addition carry. The processor does not expose a software-visible carry register.
 
-## Possible Improvements
+The review branch corrects ADDI decoding, drives the previously unconnected ALU carry output and disables unintended writes for reserved opcodes. The two-state Verilator runs cover selected cases. They do not prove exhaustive correctness, four-state behaviour or FPGA timing. The ROM has 15 words and uses PC bits 4:1. Index 15 is outside its defined range.
 
-- Increase the number of supported instructions
-- Add pipelining to improve throughput and performance
+## Project history
 
-## Authors
-
-- **Markand Joshi** — Electronics & Communication Department, Nirma University
-- **Pankti Hedau** — Electronics & Communication Department, Nirma University
-
-## License
-
-This project is released under the MIT License. See the `LICENSE` file for details.
+Markand Joshi and Pankti Hedau, Electronics and Communication Engineering, Nirma University. The coursework builds on the FPGA4Student example credited in the [RTL](Codes/Risc_16_bit.v). The modular source files listed in the [Makefile](Codes/Makefile) are the tested implementation. The older combined file `test_Risc_16_bit.v` duplicates modules and predates these fixes. Exclude it from this build.

@@ -9,9 +9,9 @@ module alu_control( ALU_Cnt, ALUOp, Opcode);
  wire [5:0] ALUControlIn;
  assign ALUControlIn = {ALUOp,Opcode};
  always @(ALUControlIn)
- casex (ALUControlIn)
-   6'b10xxxx: ALU_Cnt=3'b000;
-   6'b01xxxx: ALU_Cnt=3'b001;
+ casez (ALUControlIn)
+   6'b10????: ALU_Cnt=3'b000;
+   6'b01????: ALU_Cnt=3'b001;
    6'b000010: ALU_Cnt=3'b000;
    6'b000011: ALU_Cnt=3'b001;
    6'b000100: ALU_Cnt=3'b010;

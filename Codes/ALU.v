@@ -1,3 +1,4 @@
+`timescale 1ns / 1ps
 // fpga4student.com 
 // FPGA projects, VHDL projects, Verilog projects 
 // Verilog code for RISC Processor 
@@ -5,7 +6,7 @@
 module ALU(
  input  [15:0] a,  //src1
  input  [15:0] b,  //src2
- input  [3:0] alu_control, //function sel
+ input  [2:0] alu_control, //function sel
  
  output reg [15:0] result,  //result 
  output zero,
@@ -29,6 +30,6 @@ begin
  endcase
 end
 assign zero = (result==16'd0) ? 1'b1: 1'b0;
-assign carry_out = (alu_control == 3'b000 && ((a + b) >> 32)) |
-                    (alu_control == 3'b101 && (a[15] & b[2]));
+wire [16:0] sum = {1'b0, a} + {1'b0, b};
+assign carry = (alu_control == 3'b000) && sum[16];
 endmodule
