@@ -400,7 +400,7 @@ integer f;
 wire [2:0] ram_addr=mem_access_addr[2:0];
 initial
  begin
-   $readmemb("C:/Users/marka/OneDrive/Documents/CA project/test.data", memory);
+   $readmemb("test.data", memory);
 
   `simulation_time;
 
@@ -461,7 +461,7 @@ reg [`col - 1:0] memory [`row_i - 1:0];
 wire [3 : 0] rom_addr = pc[4 : 1];
 initial
 begin
- $readmemb("C:/Users/marka/OneDrive/Documents/CA project/test.prog", memory,0,14);
+ $readmemb("test.prog", memory,0,14);
 end
 
 assign instruction =  memory[rom_addr]; 
