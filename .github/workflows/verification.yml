@@ -1,0 +1,26 @@
+name: RTL verification
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Verilator and Yosys
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y verilator yosys
+      - name: Lint, simulate the smoke program and verify the ISA
+        run: make -C Codes test
+      - name: Check synthesized logic and register retention
+        run: make -C Codes synth
