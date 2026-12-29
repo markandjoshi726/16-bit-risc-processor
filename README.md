@@ -1,5 +1,7 @@
 # 16-bit single-cycle RISC processor
 
+[![RTL verification](https://github.com/markandjoshi726/16-bit-risc-processor/actions/workflows/verification.yml/badge.svg?branch=main)](https://github.com/markandjoshi726/16-bit-risc-processor/actions/workflows/verification.yml)
+
 This Verilog processor executes 16-bit instructions with eight writable registers and separate instruction and data memories. The verification suite checks a complete six-instruction program and 21 directed cases across all 16 opcode values.
 
 [Simulation trace](Codes/simulation.txt) · [Directed testbench](Codes/tb_isa.sv) · [Datapath RTL](Codes/Datapath_Unit.v) · [Decoder](Codes/Control_Unit.v)
@@ -12,7 +14,7 @@ The original top level had only a clock input. The reviewed implementation expos
 
 ## Run both simulations
 
-Use Verilator 5 with timing support, GNU Make and a C++ compiler. Run from the repository root.
+Use Verilator 5.032 with timing support, GNU Make and a C++ compiler to reproduce the passing Debian 13 CI run. The default Ubuntu 24.04 package failed the first instruction fetch assertion in the directed testbench. Run from the repository root.
 
 ```sh
 cd Codes
