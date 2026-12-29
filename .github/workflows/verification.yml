@@ -11,7 +11,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-24.04
-    container: debian:trixie\n    timeout-minutes: 15
+    container: debian:trixie
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,7 +20,8 @@ jobs:
       - name: Install Verilator and Yosys
         run: |
           apt-get update
-          apt-get install -y --no-install-recommends build-essential verilator yosys\n          verilator --version
+          apt-get install -y --no-install-recommends build-essential verilator yosys
+          verilator --version
       - name: Lint, simulate the smoke program and verify the ISA
         run: make -C Codes test
       - name: Check synthesized logic and register retention
